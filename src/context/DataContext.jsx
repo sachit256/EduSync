@@ -1,0 +1,160 @@
+import { createContext, useContext, useMemo, useState } from 'react';
+import {
+  attendanceRecords as attendanceSeed,
+  batches as batchesSeed,
+  classSessions as sessionsSeed,
+  daysOfWeek,
+  departments as departmentsSeed,
+  faculty as facultySeed,
+  rooms as roomsSeed,
+  subjects as subjectsSeed,
+  students as studentsSeed,
+  timeSlots as timeSlotsSeed,
+} from '../data/mockData';
+
+const DataContext = createContext(null);
+
+const uuid = (prefix) => `${prefix}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2, 9)}`;
+
+const checkConflicts = (candidate, existingSessions, { rooms, batches }) => {
+  const conflicts = [];
+  const sameSlotSessions = existingSessions.filter(
+    (session) => session.day === candidate.day && session.timeSlotId === candidate.timeSlotId,
+  );
+
+  if (sameSlotSessions.some((session) => session.facultyId === candidate.facultyId && session.id !== candidate.id)) {
+    conflicts.push('Faculty is already assigned to another session in this slot.');
+  }
+
+  if (sameSlotSessions.some((session) => session.roomId === candidate.roomId && session.id !== candidate.id)) {
+    conflicts.push('Room is already booked for this slot.');
+  }
+
+  const batch = batches.find((b) => b.id === candidate.batchId);
+  const room = rooms.find((r) => r.id === candidate.roomId);
+  if (batch && room && room.capacity < batch.size) {
+    conflicts.push(`Room capacity (${room.capacity}) is lower than batch size (${batch.size}).`);
+  }
+
+  return conflicts;
+};
+
+export const DataProvider = ({ children }) => {
+  const [departments, setDepartments] = useState(departmentsSeed);
+  const [batches, setBatches] = useState(batchesSeed);
+  const [rooms, setRooms] = useState(roomsSeed);
+  const [subjects, setSubjects] = useState(subjectsSeed);
+  const [faculty, setFaculty] = useState(facultySeed);
+  const [students, setStudents] = useState(studentsSeed);
+  const [timeSlots, setTimeSlots] = useState(timeSlotsSeed);
+  const [classSessions, setClassSessions] = useState(sessionsSeed);
+  const [attendanceRecords, setAttendanceRecords] = useState(attendanceSeed);
+
+  const upsertEntity = (setter, entity) =>
+    setter((prev) => {
+      const exists = prev.find((item) => item.id === entity.id);
+      return exists ? prev.map((item) => (item.id === entity.id ? entity : item)) : [...prev, entity];
+    });
+
+  const deleteEntity = (setter, id) => setter((prev) => prev.filter((item) => item.id !== id));
+
+  const createSession = (payload) => {
+    const candidate = { ...payload, id: payload.id ?? uuid('session') };
+    const conflicts = checkConflicts(candidate, classSessions, { rooms, batches });
+    if (conflicts.length) {
+      return { ok: false, conflicts };
+    }
+    setClassSessions((prev) => [...prev, candidate]);
+    return { ok: true };
+  };
+
+  const updateSession = (updated) => {
+    const conflicts = checkConflicts(updated, classSessions, { rooms, batches });
+    if (conflicts.length) {
+      return { ok: false, conflicts };
+    }
+    setClassSessions((prev) => prev.map((session) => (session.id === updated.id ? updated : session)));
+    return { ok: true };
+  };
+
+  const cancelSession = (id) => {
+    setClassSessions((prev) => prev.map((session) => (session.id === id ? { ...session, status: 'cancelled' } : session)));
+  };
+
+  const deleteSession = (id) => {
+    setClassSessions((prev) => prev.filter((session) => session.id !== id));
+  };
+
+  const markAttendance = (sessionId, entries, markedBy) => {
+    setAttendanceRecords((prev) => {
+      const record = prev.find((rec) => rec.sessionId === sessionId);
+      if (record) {
+        return prev.map((rec) =>
+          rec.sessionId === sessionId ? { ...rec, records: entries, date: new Date().toISOString(), markedBy } : rec,
+        );
+      }
+      return [
+        ...prev,
+        { sessionId, date: new Date().toISOString(), markedBy, records: entries },
+      ];
+    });
+  };
+
+  const analytics = useMemo(() => {
+    const facultyWorkload = faculty.map((member) => {
+      const sessions = classSessions.filter((session) => session.facultyId === member.id && session.status !== 'cancelled');
+      return {
+        facultyId: member.id,
+        name: member.name,
+        totalSessions: sessions.length,
+        totalHours: sessions.length,
+      };
+    });
+
+    const totalSlots = daysOfWeek.length * timeSlots.length;
+    const roomUtilization = rooms.map((room) => {
+      const used = classSessions.filter((session) => session.roomId === room.id && session.status !== 'cancelled').length;
+      return {
+        roomId: room.id,
+        name: room.name,
+        used,
+        utilization: Math.round((used / totalSlots) * 100),
+      };
+    });
+
+    return { facultyWorkload, roomUtilization, totalSlots };
+  }, [classSessions, faculty, rooms, timeSlots]);
+
+  const value = {
+    departments,
+    batches,
+    rooms,
+    subjects,
+    faculty,
+    students,
+    timeSlots,
+    classSessions,
+    attendanceRecords,
+    analytics,
+    daysOfWeek,
+    setDepartments,
+    setBatches,
+    setRooms,
+    setSubjects,
+    setTimeSlots,
+    setFaculty,
+    setStudents,
+    upsertEntity,
+    deleteEntity,
+    createSession,
+    updateSession,
+    deleteSession,
+    cancelSession,
+    markAttendance,
+  };
+
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+};
+
+export const useData = () => useContext(DataContext);
+
