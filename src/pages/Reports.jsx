@@ -1,5 +1,16 @@
 import { useMemo, useState } from 'react';
 import { useData } from '../context/DataContext.jsx';
+import {
+  HiChartBar,
+  HiCheckCircle,
+  HiPause,
+  HiUsers,
+  HiDownload,
+  HiStar,
+  HiLocationMarker,
+  HiBookOpen,
+  HiUserGroup
+} from 'react-icons/hi';
 
 const Reports = () => {
   const { analytics, attendanceRecords, classSessions, subjects, batches, rooms, faculty, students } = useData();
@@ -77,8 +88,8 @@ const Reports = () => {
             <option value="quarter">This Quarter</option>
           </select>
           <button className="btn primary export-btn">
-            <span>📥</span>
-            Export Report
+            <HiDownload />
+            <span>Export Report</span>
           </button>
         </div>
       </div>
@@ -86,7 +97,7 @@ const Reports = () => {
       <section className="stats-overview">
         <div className="stat-card-large">
           <div className="stat-icon-large success">
-            <span>📊</span>
+            <HiChartBar />
           </div>
           <div className="stat-content">
             <p className="stat-label">Total Sessions</p>
@@ -96,7 +107,7 @@ const Reports = () => {
         </div>
         <div className="stat-card-large">
           <div className="stat-icon-large primary">
-            <span>✅</span>
+            <HiCheckCircle />
           </div>
           <div className="stat-content">
             <p className="stat-label">Attendance Marked</p>
@@ -106,7 +117,7 @@ const Reports = () => {
         </div>
         <div className="stat-card-large">
           <div className="stat-icon-large warning">
-            <span>⏸️</span>
+            <HiPause />
           </div>
           <div className="stat-content">
             <p className="stat-label">Cancelled Sessions</p>
@@ -116,7 +127,7 @@ const Reports = () => {
         </div>
         <div className="stat-card-large">
           <div className="stat-icon-large info">
-            <span>👥</span>
+            <HiUsers />
           </div>
           <div className="stat-content">
             <p className="stat-label">Active Students</p>
@@ -307,7 +318,9 @@ const Reports = () => {
           </div>
           <div className="insights-grid">
             <div className="insight-item">
-              <div className="insight-icon">🏆</div>
+              <div className="insight-icon">
+                <HiStar />
+              </div>
               <div className="insight-content">
                 <div className="insight-label">Most Active Faculty</div>
                 <div className="insight-value">
@@ -317,7 +330,9 @@ const Reports = () => {
               </div>
             </div>
             <div className="insight-item">
-              <div className="insight-icon">📍</div>
+              <div className="insight-icon">
+                <HiLocationMarker />
+              </div>
               <div className="insight-content">
                 <div className="insight-label">Most Used Room</div>
                 <div className="insight-value">
@@ -327,7 +342,9 @@ const Reports = () => {
               </div>
             </div>
             <div className="insight-item">
-              <div className="insight-icon">📚</div>
+              <div className="insight-icon">
+                <HiBookOpen />
+              </div>
               <div className="insight-content">
                 <div className="insight-label">Top Subject</div>
                 <div className="insight-value">
@@ -337,7 +354,9 @@ const Reports = () => {
               </div>
             </div>
             <div className="insight-item">
-              <div className="insight-icon">👨‍🎓</div>
+              <div className="insight-icon">
+                <HiUserGroup />
+              </div>
               <div className="insight-content">
                 <div className="insight-label">Largest Batch</div>
                 <div className="insight-value">

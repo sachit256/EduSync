@@ -1,34 +1,41 @@
 import { useMemo, useState } from 'react';
 import { useData } from '../context/DataContext';
 import { useAuth } from '../context/AuthContext';
+import { 
+  HiUsers, 
+  HiAcademicCap, 
+  HiBookOpen, 
+  HiClock,
+  HiCheckCircle
+} from 'react-icons/hi';
 
 const statCards = (data) => [
   {
     label: 'Total Students',
     value: data.totalStudents,
     sub: '+12% from last month',
-    icon: '👥',
+    icon: HiUsers,
     accent: 'success',
   },
   {
     label: 'Faculty Members',
     value: data.facultyCount,
     sub: '+2% from last month',
-    icon: '🧑‍🏫',
+    icon: HiAcademicCap,
     accent: 'primary',
   },
   {
     label: 'Total Classes',
     value: data.scheduledSessions,
     sub: '+5% from last month',
-    icon: '📘',
+    icon: HiBookOpen,
     accent: 'warning',
   },
   {
     label: "Today's Classes",
     value: data.todaySessions,
     sub: 'Active today',
-    icon: '⏰',
+    icon: HiClock,
     accent: 'info',
   },
 ];
@@ -425,16 +432,21 @@ const Dashboard = () => {
   return (
     <div className="dashboard-screen">
       <section className="card stats-band">
-        {cards.map((card) => (
-          <div key={card.label} className="stat-card">
-            <div className={`stat-icon ${card.accent}`}>{card.icon}</div>
-            <div>
-              <p className="stat-label">{card.label}</p>
-              <p className="stat-value">{card.value}</p>
-              <p className="stat-sub">{card.sub}</p>
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div key={card.label} className="stat-card">
+              <div className={`stat-icon ${card.accent}`}>
+                <Icon />
+              </div>
+              <div>
+                <p className="stat-label">{card.label}</p>
+                <p className="stat-value">{card.value}</p>
+                <p className="stat-sub">{card.sub}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </section>
 
       <section className="dashboard-panels">

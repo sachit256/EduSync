@@ -1,5 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { 
+  HiChevronLeft, 
+  HiChevronRight, 
+  HiAcademicCap, 
+  HiSearch, 
+  HiBell, 
+  HiChevronDown,
+  HiLogout
+} from 'react-icons/hi';
 
 const TopBar = ({ pageTitle, onToggleSidebar, sidebarCollapsed }) => {
   const { user, logout } = useAuth();
@@ -35,17 +44,21 @@ const TopBar = ({ pageTitle, onToggleSidebar, sidebarCollapsed }) => {
           onClick={onToggleSidebar}
           aria-label="Toggle sidebar"
         >
-          {sidebarCollapsed ? '›' : '‹'}
+          {sidebarCollapsed ? <HiChevronRight /> : <HiChevronLeft />}
         </button>
         <div className="topbar-brand">
-          <div className="topbar-brand-icon">🎓</div>
+          <div className="topbar-brand-icon">
+            <HiAcademicCap />
+          </div>
           <h1 className="topbar-title">{pageTitle}</h1>
         </div>
       </div>
 
       <div className="topbar-center">
         <div className="search-bar">
-          <span className="search-icon">🔍</span>
+          <span className="search-icon">
+            <HiSearch />
+          </span>
           <input
             type="text"
             placeholder="Search..."
@@ -58,7 +71,7 @@ const TopBar = ({ pageTitle, onToggleSidebar, sidebarCollapsed }) => {
 
       <div className="topbar-right">
         <div className="notification-bell">
-          <span className="bell-icon">🔔</span>
+          <HiBell className="bell-icon" />
           <span className="notification-badge">3</span>
         </div>
 
@@ -75,12 +88,13 @@ const TopBar = ({ pageTitle, onToggleSidebar, sidebarCollapsed }) => {
               <p className="user-name">{user?.name || 'User'}</p>
               <p className="user-role">{user?.role || 'Guest'}</p>
             </div>
-            <span className={`dropdown-chevron${showProfileDropdown ? ' rotated' : ''}`}>▼</span>
+            <HiChevronDown className={`dropdown-chevron${showProfileDropdown ? ' rotated' : ''}`} />
           </button>
           {showProfileDropdown && (
             <div className="profile-dropdown">
               <button type="button" className="dropdown-item" onClick={logout}>
-                Logout
+                <HiLogout />
+                <span>Logout</span>
               </button>
             </div>
           )}
