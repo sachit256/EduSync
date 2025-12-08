@@ -1,18 +1,32 @@
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
-import { useAuth } from '../context/AuthContext';
-import { ROLE_MENU } from '../data/mockData';
+import { useAuth, ROLE_MENU } from '../context/AuthContext';
 
 const Layout = () => {
   const { user } = useAuth();
   const menu = ROLE_MENU[user.role] ?? [];
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const { pathname } = useLocation();
+
+  const pageTitleMap = {
+    '/dashboard': 'Dashboard',
+    '/timetable': 'Timetable',
+    '/manage': 'Manage',
+    '/attendance': 'Attendance',
+    '/reports': 'Reports',
+  };
 
   return (
-    <div className="app-shell">
-      <Sidebar menu={menu} />
+    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+      <Sidebar menu={menu} collapsed={sidebarCollapsed} />
       <main className="app-main">
-        <TopBar />
+        <TopBar 
+          pageTitle={pageTitleMap[pathname] || 'Dashboard'} 
+          onToggleSidebar={() => setSidebarCollapsed(prev => !prev)}
+          sidebarCollapsed={sidebarCollapsed}
+        />
         <div className="page-content">
           <Outlet />
         </div>
@@ -22,4 +36,3 @@ const Layout = () => {
 };
 
 export default Layout;
-

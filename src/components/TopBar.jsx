@@ -1,41 +1,90 @@
-import { useLocation } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 
-const labelMap = {
-  '/dashboard': 'Admin Dashboard',
-  '/timetable': 'Timetable Management',
-  '/manage': 'Configuration',
-  '/attendance': 'Attendance Center',
-  '/reports': 'Insights & Reports',
-};
-
-const TopBar = ({ onAction }) => {
-  const { pathname } = useLocation();
+const TopBar = ({ pageTitle, onToggleSidebar, sidebarCollapsed }) => {
   const { user, logout } = useAuth();
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+  const [showMonthDropdown, setShowMonthDropdown] = useState(false);
+  const [selectedMonth, setSelectedMonth] = useState(new Date().toLocaleString('default', { month: 'long' }));
+  const [searchQuery, setSearchQuery] = useState('');
+  const profileRef = useRef(null);
+  const monthRef = useRef(null);
+
+  
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (profileRef.current && !profileRef.current.contains(event.target)) {
+        setShowProfileDropdown(false);
+      }
+      if (monthRef.current && !monthRef.current.contains(event.target)) {
+        setShowMonthDropdown(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <header className="topbar">
-      <div>
-        <p className="topbar-breadcrumb">Admin Dashboard</p>
-        <h1 className="topbar-title">{labelMap[pathname] ?? 'Welcome'}</h1>
-        <p className="topbar-subtitle">Welcome back! Here&apos;s what&apos;s happening today.</p>
-      </div>
-      <div className="topbar-actions">
-        {pathname === '/timetable' && onAction && (
-          <button className="btn primary" onClick={onAction}>
-            + Add Time Slot
-          </button>
-        )}
-        <div className="avatar-chip">
-          <div className="avatar-circle">{user?.name?.[0]}</div>
-          <div>
-            <p className="avatar-name">{user?.name}</p>
-            <p className="avatar-role">{user?.role}</p>
-          </div>
-        </div>
-        <button className="btn ghost" onClick={logout}>
-          Logout
+      <div className="topbar-left">
+        <button 
+          type="button" 
+          className="sidebar-toggle-btn"
+          onClick={onToggleSidebar}
+          aria-label="Toggle sidebar"
+        >
+          {sidebarCollapsed ? '›' : '‹'}
         </button>
+        <div className="topbar-brand">
+          <div className="topbar-brand-icon">🎓</div>
+          <h1 className="topbar-title">{pageTitle}</h1>
+        </div>
+      </div>
+
+      <div className="topbar-center">
+        <div className="search-bar">
+          <span className="search-icon">🔍</span>
+          <input
+            type="text"
+            placeholder="Search..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-input"
+          />
+        </div>
+      </div>
+
+      <div className="topbar-right">
+        <div className="notification-bell">
+          <span className="bell-icon">🔔</span>
+          <span className="notification-badge">3</span>
+        </div>
+
+        <div className="user-profile" ref={profileRef}>
+          <button
+            type="button"
+            className={`user-profile-btn${showProfileDropdown ? ' active' : ''}`}
+            onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+          >
+            <div className="user-avatar">
+              {user?.name?.[0] || 'U'}
+            </div>
+            <div className="user-info">
+              <p className="user-name">{user?.name || 'User'}</p>
+              <p className="user-role">{user?.role || 'Guest'}</p>
+            </div>
+            <span className={`dropdown-chevron${showProfileDropdown ? ' rotated' : ''}`}>▼</span>
+          </button>
+          {showProfileDropdown && (
+            <div className="profile-dropdown">
+              <button type="button" className="dropdown-item" onClick={logout}>
+                Logout
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

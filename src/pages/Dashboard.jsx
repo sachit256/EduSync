@@ -438,10 +438,10 @@ const Dashboard = () => {
       </section>
 
       <section className="dashboard-panels">
-        <div className="card panel-card">
+        <div className="panel-card">
           <div className="panel-header">
-            <div>
-              <h2>Recent Activities</h2>
+            <div className="panel-header-content">
+              <h2 className="panel-title">Recent Activities</h2>
               <p className="panel-subtitle">Latest updates across the platform</p>
             </div>
             <span className="panel-meta">Today</span>
@@ -449,22 +449,26 @@ const Dashboard = () => {
           <div className="timeline">
             {computed.activities.map((activity, index) => (
               <div key={index} className="timeline-item">
-                <div className="dot" />
-                <div>
+                <div className="timeline-dot" />
+                <div className="timeline-content">
                   <p className="timeline-title">{activity.title}</p>
                   <p className="timeline-subtitle">{activity.subtitle}</p>
                 </div>
                 <span className="timeline-time">{activity.time}</span>
               </div>
             ))}
-            {!computed.activities.length && <p className="muted">No recent activities logged.</p>}
+            {!computed.activities.length && (
+              <div className="timeline-empty">
+                <p className="muted">No recent activities logged.</p>
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="card panel-card">
+        <div className="panel-card">
           <div className="panel-header">
-            <div>
-              <h2>Quick Actions</h2>
+            <div className="panel-header-content">
+              <h2 className="panel-title">Quick Actions</h2>
               <p className="panel-subtitle">Common administrative tasks</p>
             </div>
             <span className="panel-meta">Always available</span>
@@ -483,9 +487,13 @@ const Dashboard = () => {
               Create Class
             </button>
           </div>
-          {quickMessage && <p className="alert success inline">{quickMessage}</p>}
-          <div className="note-tile">
-            <p className="muted">
+          {quickMessage && (
+            <div className="panel-message">
+              <p className="alert success inline">{quickMessage}</p>
+            </div>
+          )}
+          <div className="panel-footer">
+            <p className="panel-footer-text">
               Logged in as <strong>{user.role}</strong>. Menu options adapt for demo roles.
             </p>
           </div>
@@ -531,4 +539,3 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
-

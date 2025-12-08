@@ -1,18 +1,8 @@
-import { createContext, useContext, useMemo, useState } from 'react';
-import {
-  attendanceRecords as attendanceSeed,
-  batches as batchesSeed,
-  classSessions as sessionsSeed,
-  daysOfWeek,
-  departments as departmentsSeed,
-  faculty as facultySeed,
-  rooms as roomsSeed,
-  subjects as subjectsSeed,
-  students as studentsSeed,
-  timeSlots as timeSlotsSeed,
-} from '../data/mockData';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 const DataContext = createContext(null);
+const STORAGE_KEY = 'edusync-data';
+export const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 const uuid = (prefix) => `${prefix}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2, 9)}`;
 
@@ -39,16 +29,108 @@ const checkConflicts = (candidate, existingSessions, { rooms, batches }) => {
   return conflicts;
 };
 
+const loadPersisted = () => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    if (typeof parsed === 'object' && parsed !== null) return parsed;
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const initialState = loadPersisted() ?? {
+  departments: [],
+  batches: [],
+  rooms: [],
+  subjects: [],
+  faculty: [],
+  students: [],
+  timeSlots: [],
+  classSessions: [],
+  attendanceRecords: [],
+};
+
 export const DataProvider = ({ children }) => {
-  const [departments, setDepartments] = useState(departmentsSeed);
-  const [batches, setBatches] = useState(batchesSeed);
-  const [rooms, setRooms] = useState(roomsSeed);
-  const [subjects, setSubjects] = useState(subjectsSeed);
-  const [faculty, setFaculty] = useState(facultySeed);
-  const [students, setStudents] = useState(studentsSeed);
-  const [timeSlots, setTimeSlots] = useState(timeSlotsSeed);
-  const [classSessions, setClassSessions] = useState(sessionsSeed);
-  const [attendanceRecords, setAttendanceRecords] = useState(attendanceSeed);
+  const [departments, setDepartments] = useState(initialState.departments);
+  const [batches, setBatches] = useState(initialState.batches);
+  const [rooms, setRooms] = useState(initialState.rooms);
+  const [subjects, setSubjects] = useState(initialState.subjects);
+  const [faculty, setFaculty] = useState(initialState.faculty);
+  const [students, setStudents] = useState(initialState.students);
+  const [timeSlots, setTimeSlots] = useState(initialState.timeSlots);
+  const [classSessions, setClassSessions] = useState(initialState.classSessions);
+  const [attendanceRecords, setAttendanceRecords] = useState(initialState.attendanceRecords);
+  const [bootstrapped, setBootstrapped] = useState(false);
+
+  useEffect(() => {
+    const isEmpty =
+      !departments.length &&
+      !batches.length &&
+      !rooms.length &&
+      !subjects.length &&
+      !faculty.length &&
+      !students.length &&
+      !timeSlots.length &&
+      !classSessions.length &&
+      !attendanceRecords.length;
+
+    if (!isEmpty || bootstrapped) return;
+
+    const loadSeed = async () => {
+      try {
+        const response = await fetch('/seed.json');
+        if (!response.ok) throw new Error('Failed to fetch seed data');
+        const seed = await response.json();
+        setDepartments(seed.departments ?? []);
+        setBatches(seed.batches ?? []);
+        setRooms(seed.rooms ?? []);
+        setSubjects(seed.subjects ?? []);
+        setFaculty(seed.faculty ?? []);
+        setStudents(seed.students ?? []);
+        setTimeSlots(seed.timeSlots ?? []);
+        setClassSessions(seed.classSessions ?? []);
+        setAttendanceRecords(seed.attendanceRecords ?? []);
+      } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Seed load failed', error);
+      } finally {
+        setBootstrapped(true);
+      }
+    };
+
+    loadSeed();
+  }, [
+    attendanceRecords.length,
+    batches.length,
+    bootstrapped,
+    classSessions.length,
+    departments.length,
+    faculty.length,
+    rooms.length,
+    students.length,
+    subjects.length,
+    timeSlots.length,
+  ]);
+
+  useEffect(() => {
+    const payload = {
+      departments,
+      batches,
+      rooms,
+      subjects,
+      faculty,
+      students,
+      timeSlots,
+      classSessions,
+      attendanceRecords,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }, [departments, batches, rooms, subjects, faculty, students, timeSlots, classSessions, attendanceRecords]);
 
   const upsertEntity = (setter, entity) =>
     setter((prev) => {
@@ -151,6 +233,7 @@ export const DataProvider = ({ children }) => {
     deleteSession,
     cancelSession,
     markAttendance,
+    setAttendanceRecords,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;

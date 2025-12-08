@@ -16,29 +16,31 @@ const routeMap = {
   Reports: '/reports',
 };
 
-const Sidebar = ({ menu }) => {
+const Sidebar = ({ menu, collapsed = false }) => {
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
       <div className="brand">
         <div className="brand-icon">🎓</div>
-        <div>
-          <p className="brand-title">EduSync</p>
-          <p className="brand-subtitle">Admin Portal</p>
-        </div>
+        {!collapsed && (
+          <div>
+            <p className="brand-title">EduSync</p>
+            <p className="brand-subtitle">Admin Portal</p>
+          </div>
+        )}
       </div>
 
       <nav className="sidebar-nav">
         {menu.map((item) => (
           <NavLink key={item} to={routeMap[item]} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
             <span className="nav-icon">{iconMap[item]}</span>
-            <span>{item}</span>
+            {!collapsed && <span className="nav-label">{item}</span>}
           </NavLink>
         ))}
       </nav>
 
       <div className="sidebar-footer">
-        <p className="footer-name">Dr. Sarah Johnson</p>
-        <p className="footer-role">Admin</p>
+        <p className="footer-name">{collapsed ? 'SJ' : 'Dr. Sarah Johnson'}</p>
+        {!collapsed && <p className="footer-role">Admin</p>}
       </div>
     </aside>
   );
