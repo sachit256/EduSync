@@ -53,6 +53,7 @@ const initialState = loadPersisted() ?? {
   timeSlots: [],
   classSessions: [],
   attendanceRecords: [],
+  subjectSchemes: [],
 };
 
 export const DataProvider = ({ children }) => {
@@ -65,6 +66,7 @@ export const DataProvider = ({ children }) => {
   const [timeSlots, setTimeSlots] = useState(initialState.timeSlots);
   const [classSessions, setClassSessions] = useState(initialState.classSessions);
   const [attendanceRecords, setAttendanceRecords] = useState(initialState.attendanceRecords);
+  const [subjectSchemes, setSubjectSchemes] = useState(initialState.subjectSchemes ?? []);
   const [bootstrapped, setBootstrapped] = useState(false);
 
   useEffect(() => {
@@ -128,9 +130,10 @@ export const DataProvider = ({ children }) => {
       timeSlots,
       classSessions,
       attendanceRecords,
+      subjectSchemes,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }, [departments, batches, rooms, subjects, faculty, students, timeSlots, classSessions, attendanceRecords]);
+  }, [departments, batches, rooms, subjects, faculty, students, timeSlots, classSessions, attendanceRecords, subjectSchemes]);
 
   const upsertEntity = (setter, entity) =>
     setter((prev) => {
@@ -207,6 +210,29 @@ export const DataProvider = ({ children }) => {
     return { facultyWorkload, roomUtilization, totalSlots };
   }, [classSessions, faculty, rooms, timeSlots]);
 
+  const addSubjectScheme = (scheme) => {
+    const newScheme = {
+      ...scheme,
+      id: scheme.id || uuid('scheme'),
+    };
+    setSubjectSchemes((prev) => [...prev, newScheme]);
+    return newScheme;
+  };
+
+  const updateSubjectScheme = (schemeId, updates) => {
+    setSubjectSchemes((prev) =>
+      prev.map((scheme) => (scheme.id === schemeId ? { ...scheme, ...updates } : scheme))
+    );
+  };
+
+  const deleteSubjectScheme = (schemeId) => {
+    setSubjectSchemes((prev) => prev.filter((scheme) => scheme.id !== schemeId));
+  };
+
+  const getSchemesForSubject = (subjectId) => {
+    return subjectSchemes.filter((scheme) => scheme.subjectId === subjectId);
+  };
+
   const value = {
     departments,
     batches,
@@ -234,6 +260,11 @@ export const DataProvider = ({ children }) => {
     cancelSession,
     markAttendance,
     setAttendanceRecords,
+    subjectSchemes,
+    addSubjectScheme,
+    updateSubjectScheme,
+    deleteSubjectScheme,
+    getSchemesForSubject,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
