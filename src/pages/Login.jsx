@@ -27,7 +27,7 @@ const Login = () => {
   return (
     <div className="login-page">
       <div className="login-card">
-        <h1>EduSync Portal</h1>
+        <h1>Student Portal</h1>
         <p>Create or choose a profile to explore.</p>
 
         <form onSubmit={handleLogin} className="login-form">

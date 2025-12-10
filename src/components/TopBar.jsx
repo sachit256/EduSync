@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { 
   HiChevronLeft, 
   HiChevronRight, 
-  HiAcademicCap, 
+  HiSparkles, 
   HiSearch, 
   HiBell, 
   HiChevronDown,
@@ -48,7 +48,7 @@ const TopBar = ({ pageTitle, onToggleSidebar, sidebarCollapsed }) => {
         </button>
         <div className="topbar-brand">
           <div className="topbar-brand-icon">
-            <HiAcademicCap />
+            <HiSparkles />
           </div>
           <h1 className="topbar-title">{pageTitle}</h1>
         </div>

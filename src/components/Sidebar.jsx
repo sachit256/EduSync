@@ -5,7 +5,7 @@ import {
   HiFolder, 
   HiCheckCircle, 
   HiChartBar,
-  HiAcademicCap
+  HiSparkles
 } from 'react-icons/hi';
 
 const iconMap = {
@@ -29,11 +29,11 @@ const Sidebar = ({ menu, collapsed = false }) => {
     <aside className={`sidebar${collapsed ? ' collapsed' : ''}`}>
       <div className="brand">
         <div className="brand-icon">
-          <HiAcademicCap />
+          <HiSparkles />
         </div>
         {!collapsed && (
           <div>
-            <p className="brand-title">EduSync</p>
+            <p className="brand-title">Demo</p>
             <p className="brand-subtitle">Admin Portal</p>
           </div>
         )}
