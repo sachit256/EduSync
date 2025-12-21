@@ -5,11 +5,11 @@ const STORAGE_KEY = 'edusync-users';
 const USER_KEY = 'edusync-user';
 export const ROLES = ['SuperAdmin', 'TimetableAdmin', 'Faculty', 'AttendanceManager', 'Student'];
 export const ROLE_MENU = {
-  SuperAdmin: ['Dashboard', 'Timetable', 'Manage', 'Attendance', 'Reports'],
-  TimetableAdmin: ['Dashboard', 'Timetable', 'Manage', 'Reports'],
-  Faculty: ['Dashboard', 'Timetable', 'Attendance'],
-  AttendanceManager: ['Dashboard', 'Attendance', 'Reports'],
-  Student: ['Dashboard', 'Timetable'],
+  SuperAdmin: ['Dashboard', 'Timetable', 'Manage', 'Attendance', 'Staff Attendance', 'Student Attendance', 'Create Exam', 'Reports'],
+  TimetableAdmin: ['Dashboard', 'Timetable', 'Manage', 'Staff Attendance', 'Student Attendance', 'Create Exam', 'Reports'],
+  Faculty: ['Dashboard', 'Timetable', 'Attendance', 'Staff Attendance', 'Student Attendance'],
+  AttendanceManager: ['Dashboard', 'Attendance', 'Student Attendance', 'Reports'],
+  Student: ['Dashboard', 'Timetable', 'Student Attendance', 'Student Exams'],
 };
 
 export const AuthProvider = ({ children }) => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useData } from '../context/DataContext';
+import { useData } from '../hooks/useData';
 import {
   HiOfficeBuilding,
   HiBookOpen,

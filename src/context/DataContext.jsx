@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { daysOfWeek } from '../constants.js';
 
 const DataContext = createContext(null);
 const STORAGE_KEY = 'edusync-data';
-export const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 const uuid = (prefix) => `${prefix}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2, 9)}`;
 
@@ -54,6 +54,12 @@ const initialState = loadPersisted() ?? {
   classSessions: [],
   attendanceRecords: [],
   subjectSchemes: [],
+  leaveRequests: [],
+  staffAttendance: [],
+  studentLeaveRequests: [],
+  studentAttendance: [],
+  exams: [],
+  examAttendance: [],
 };
 
 export const DataProvider = ({ children }) => {
@@ -67,6 +73,12 @@ export const DataProvider = ({ children }) => {
   const [classSessions, setClassSessions] = useState(initialState.classSessions);
   const [attendanceRecords, setAttendanceRecords] = useState(initialState.attendanceRecords);
   const [subjectSchemes, setSubjectSchemes] = useState(initialState.subjectSchemes ?? []);
+  const [leaveRequests, setLeaveRequests] = useState(initialState.leaveRequests ?? []);
+  const [staffAttendance, setStaffAttendance] = useState(initialState.staffAttendance ?? []);
+  const [studentLeaveRequests, setStudentLeaveRequests] = useState(initialState.studentLeaveRequests ?? []);
+  const [studentAttendance, setStudentAttendance] = useState(initialState.studentAttendance ?? []);
+  const [exams, setExams] = useState(initialState.exams ?? []);
+  const [examAttendance, setExamAttendance] = useState(initialState.examAttendance ?? []);
   const [bootstrapped, setBootstrapped] = useState(false);
 
   useEffect(() => {
@@ -79,7 +91,12 @@ export const DataProvider = ({ children }) => {
       !students.length &&
       !timeSlots.length &&
       !classSessions.length &&
-      !attendanceRecords.length;
+      !attendanceRecords.length &&
+      !leaveRequests.length &&
+      !staffAttendance.length &&
+      !studentLeaveRequests.length &&
+      !studentAttendance.length &&
+      !exams.length;
 
     if (!isEmpty || bootstrapped) return;
 
@@ -97,6 +114,11 @@ export const DataProvider = ({ children }) => {
         setTimeSlots(seed.timeSlots ?? []);
         setClassSessions(seed.classSessions ?? []);
         setAttendanceRecords(seed.attendanceRecords ?? []);
+        setLeaveRequests(seed.leaveRequests ?? []);
+        setStaffAttendance(seed.staffAttendance ?? []);
+        setStudentLeaveRequests(seed.studentLeaveRequests ?? []);
+        setStudentAttendance(seed.studentAttendance ?? []);
+        setExams(seed.exams ?? []);
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Seed load failed', error);
@@ -117,6 +139,12 @@ export const DataProvider = ({ children }) => {
     students.length,
     subjects.length,
     timeSlots.length,
+    leaveRequests.length,
+    staffAttendance.length,
+    studentLeaveRequests.length,
+    studentAttendance.length,
+    exams.length,
+    examAttendance.length,
   ]);
 
   useEffect(() => {
@@ -131,9 +159,15 @@ export const DataProvider = ({ children }) => {
       classSessions,
       attendanceRecords,
       subjectSchemes,
+      leaveRequests,
+      staffAttendance,
+      studentLeaveRequests,
+      studentAttendance,
+      exams,
+      examAttendance,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-  }, [departments, batches, rooms, subjects, faculty, students, timeSlots, classSessions, attendanceRecords, subjectSchemes]);
+  }, [departments, batches, rooms, subjects, faculty, students, timeSlots, classSessions, attendanceRecords, subjectSchemes, leaveRequests, staffAttendance, studentLeaveRequests, studentAttendance, exams, examAttendance]);
 
   const upsertEntity = (setter, entity) =>
     setter((prev) => {
@@ -233,6 +267,144 @@ export const DataProvider = ({ children }) => {
     return subjectSchemes.filter((scheme) => scheme.subjectId === subjectId);
   };
 
+  const applyLeave = (leaveData) => {
+    const newLeave = {
+      ...leaveData,
+      id: leaveData.id || uuid('leave'),
+      status: 'pending',
+      appliedAt: new Date().toISOString(),
+    };
+    setLeaveRequests((prev) => [...prev, newLeave]);
+    return newLeave;
+  };
+
+  const updateLeaveStatus = (leaveId, status, reviewedBy) => {
+    setLeaveRequests((prev) =>
+      prev.map((leave) =>
+        leave.id === leaveId
+          ? { ...leave, status, reviewedBy, reviewedAt: new Date().toISOString() }
+          : leave
+      )
+    );
+  };
+
+  const getLeaveConflicts = (facultyId, leaveDate) => {
+    // Handle date string (YYYY-MM-DD format) and convert to day name
+    const date = new Date(leaveDate + 'T00:00:00'); // Add time to avoid timezone issues
+    const leaveDay = date.toLocaleDateString('en-US', { weekday: 'long' });
+    return classSessions.filter(
+      (session) =>
+        session.facultyId === facultyId &&
+        session.day === leaveDay &&
+        session.status === 'scheduled'
+    );
+  };
+
+  const markStaffAttendance = (facultyId, date, status, markedBy) => {
+    const attendanceRecord = {
+      id: uuid('staff-attendance'),
+      facultyId,
+      date,
+      status,
+      markedBy,
+      markedAt: new Date().toISOString(),
+    };
+    setStaffAttendance((prev) => {
+      const existing = prev.find(
+        (record) => record.facultyId === facultyId && record.date === date
+      );
+      if (existing) {
+        return prev.map((record) =>
+          record.id === existing.id ? attendanceRecord : record
+        );
+      }
+      return [...prev, attendanceRecord];
+    });
+  };
+
+  const applyStudentLeave = (leaveData) => {
+    const newLeave = {
+      ...leaveData,
+      id: leaveData.id || uuid('student-leave'),
+      status: 'pending',
+      appliedAt: new Date().toISOString(),
+    };
+    setStudentLeaveRequests((prev) => [...prev, newLeave]);
+    return newLeave;
+  };
+
+  const updateStudentLeaveStatus = (leaveId, status, reviewedBy, reviewReason = '') => {
+    setStudentLeaveRequests((prev) =>
+      prev.map((leave) =>
+        leave.id === leaveId
+          ? { 
+              ...leave, 
+              status, 
+              reviewedBy, 
+              reviewReason,
+              reviewedAt: new Date().toISOString() 
+            }
+          : leave
+      )
+    );
+  };
+
+  const markStudentAttendance = (studentId, date, status, markedBy) => {
+    const attendanceRecord = {
+      id: uuid('student-attendance'),
+      studentId,
+      date,
+      status,
+      markedBy,
+      markedAt: new Date().toISOString(),
+    };
+    setStudentAttendance((prev) => {
+      const existing = prev.find(
+        (record) => record.studentId === studentId && record.date === date
+      );
+      if (existing) {
+        return prev.map((record) =>
+          record.id === existing.id ? attendanceRecord : record
+        );
+      }
+      return [...prev, attendanceRecord];
+    });
+  };
+
+  const createExam = (examData) => {
+    const newExam = {
+      ...examData,
+      id: examData.id || uuid('exam'),
+      createdAt: new Date().toISOString(),
+    };
+    setExams((prev) => [...prev, newExam]);
+    return newExam;
+  };
+
+  const markExamAttendance = (examId, attendanceEntries, markedBy) => {
+    // attendanceEntries: [{studentId, status: 'present'|'absent'}]
+    const attendanceRecord = {
+      id: uuid('exam-attendance'),
+      examId,
+      entries: attendanceEntries,
+      markedBy,
+      markedAt: new Date().toISOString(),
+    };
+    setExamAttendance((prev) => {
+      const existing = prev.find((record) => record.examId === examId);
+      if (existing) {
+        return prev.map((record) =>
+          record.id === existing.id ? attendanceRecord : record
+        );
+      }
+      return [...prev, attendanceRecord];
+    });
+  };
+
+  const getExamAttendance = (examId) => {
+    return examAttendance.find((record) => record.examId === examId);
+  };
+
   const value = {
     departments,
     batches,
@@ -265,10 +437,27 @@ export const DataProvider = ({ children }) => {
     updateSubjectScheme,
     deleteSubjectScheme,
     getSchemesForSubject,
+    leaveRequests,
+    staffAttendance,
+    applyLeave,
+    updateLeaveStatus,
+    getLeaveConflicts,
+    markStaffAttendance,
+    studentLeaveRequests,
+    studentAttendance,
+    applyStudentLeave,
+    updateStudentLeaveStatus,
+    markStudentAttendance,
+    exams,
+    createExam,
+    examAttendance,
+    markExamAttendance,
+    getExamAttendance,
   };
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 };
 
-export const useData = () => useContext(DataContext);
+// Export DataContext for useData hook
+export { DataContext };
 

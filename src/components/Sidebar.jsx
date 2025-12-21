@@ -5,7 +5,11 @@ import {
   HiFolder, 
   HiCheckCircle, 
   HiChartBar,
-  HiSparkles
+  HiSparkles,
+  HiUserGroup,
+  HiAcademicCap,
+  HiClipboard,
+  HiBookOpen
 } from 'react-icons/hi';
 
 const iconMap = {
@@ -14,6 +18,10 @@ const iconMap = {
   Manage: HiFolder,
   Attendance: HiCheckCircle,
   Reports: HiChartBar,
+  'Staff Attendance': HiUserGroup,
+  'Student Attendance': HiAcademicCap,
+  'Student Exams': HiBookOpen,
+  'Create Exam': HiClipboard,
 };
 
 const routeMap = {
@@ -21,6 +29,10 @@ const routeMap = {
   Timetable: '/timetable',
   Manage: '/manage',
   Attendance: '/attendance',
+  'Staff Attendance': '/staff-attendance',
+  'Student Attendance': '/student-attendance',
+  'Student Exams': '/student-exams',
+  'Create Exam': '/create-exam',
   Reports: '/reports',
 };
 
@@ -41,7 +53,7 @@ const Sidebar = ({ menu, collapsed = false }) => {
 
       <nav className="sidebar-nav">
         {menu.map((item) => {
-          const Icon = iconMap[item];
+          const Icon = iconMap[item] || HiHome; // Fallback to HiHome if icon not found
           return (
             <NavLink key={item} to={routeMap[item]} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
               <span className="nav-icon"><Icon /></span>

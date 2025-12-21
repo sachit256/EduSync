@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useData } from '../context/DataContext.jsx';
+import { useData } from '../hooks/useData.js';
 import {
   HiChartBar,
   HiCheckCircle,

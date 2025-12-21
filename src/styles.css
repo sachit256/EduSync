@@ -1095,7 +1095,17 @@ textarea {
   background: rgba(15, 23, 42, 0.4);
   display: flex;
   justify-content: flex-end;
-  z-index: 30;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .drawer-content {
@@ -1107,12 +1117,29 @@ textarea {
   flex-direction: column;
   gap: 16px;
   overflow-y: auto;
+  animation: slideIn 0.3s ease;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
 .drawer-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.drawer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .drawer-form {
@@ -2309,4 +2336,1499 @@ textarea {
   .report-card {
     padding: 20px;
   }
+}
+
+/* Utility Classes */
+.flex {
+  display: flex;
+}
+
+.gap-sm {
+  gap: 8px;
+}
+
+.mt-sm {
+  margin-top: 8px;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.small {
+  font-size: 12px;
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+.status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge.approved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.status-badge.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* Alert Warning */
+.alert.warning {
+  background: #fef3c7;
+  color: #92400e;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.alert.warning svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.alert.warning.inline {
+  margin-top: 12px;
+}
+
+.alert.warning.small {
+  font-size: 12px;
+  padding: 8px 12px;
+}
+
+/* Table row actions - prevent event propagation issues */
+.table-row > span:last-child {
+  position: relative;
+  z-index: 1;
+}
+
+.table-row > span:last-child .flex {
+  position: relative;
+  z-index: 2;
+}
+
+.table-row > span:last-child button {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+/* Prevent table row from interfering with button clicks */
+.table-row {
+  position: relative;
+}
+
+.table-row > span:last-child {
+  pointer-events: auto;
+}
+
+/* Staff Attendance Page Styles */
+.staff-attendance-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.staff-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 8px;
+}
+
+.staff-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 8px 0;
+}
+
+.staff-subtitle {
+  font-size: 15px;
+  color: #8a94a6;
+  margin: 0;
+}
+
+.staff-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.staff-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-bottom: 8px;
+}
+
+.staff-stat-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e6e9f1;
+  transition: all 0.2s ease;
+}
+
+.staff-stat-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.staff-stat-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.staff-stat-icon.primary {
+  background: #eef2ff;
+  color: #6366f1;
+}
+
+.staff-stat-icon.success {
+  background: #ecfdf5;
+  color: #10b981;
+}
+
+.staff-stat-icon.info {
+  background: #eff6ff;
+  color: #3b82f6;
+}
+
+.staff-stat-icon.warning {
+  background: #fef3c7;
+  color: #f59e0b;
+}
+
+.staff-stat-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.staff-stat-label {
+  font-size: 13px;
+  color: #8a94a6;
+  margin: 0 0 4px 0;
+  font-weight: 500;
+}
+
+.staff-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 4px 0;
+  line-height: 1.2;
+}
+
+.staff-stat-sub {
+  font-size: 12px;
+  color: #8a94a6;
+  margin: 0;
+}
+
+.staff-section-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e6e9f1;
+}
+
+.staff-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+.staff-section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 4px 0;
+}
+
+.staff-section-subtitle {
+  font-size: 14px;
+  color: #8a94a6;
+  margin: 0;
+}
+
+.staff-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid #e6e9f1;
+}
+
+.staff-filter-icon {
+  color: #8a94a6;
+  font-size: 18px;
+}
+
+.staff-filter-select {
+  border: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1f2a44;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+}
+
+.staff-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8a94a6;
+}
+
+.staff-empty-icon {
+  font-size: 64px;
+  color: #cbd5e1;
+  margin-bottom: 16px;
+}
+
+.staff-empty-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: #64748b;
+  margin: 0 0 8px 0;
+}
+
+.staff-empty-subtext {
+  font-size: 14px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+.staff-table-container {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid #e6e9f1;
+}
+
+.staff-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.staff-table thead {
+  background: #f8fafc;
+  border-bottom: 2px solid #e6e9f1;
+}
+
+.staff-table th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.staff-table tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  transition: background 0.2s ease;
+}
+
+.staff-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.staff-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.staff-table td {
+  padding: 16px;
+  font-size: 14px;
+}
+
+.staff-table-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #475569;
+}
+
+.staff-table-icon {
+  color: #94a3b8;
+  font-size: 16px;
+}
+
+.staff-table-cell-primary {
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.staff-table-cell-muted {
+  color: #8a94a6;
+  font-size: 13px;
+}
+
+.staff-attendance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.staff-attendance-badge.present {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.staff-attendance-badge.absent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.staff-leaves-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.staff-leave-card {
+  background: #fff;
+  border: 1px solid #e6e9f1;
+  border-radius: 14px;
+  padding: 20px;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.staff-leave-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+}
+
+.staff-leave-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.staff-leave-header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.staff-leave-faculty {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2a44;
+  margin-bottom: 6px;
+}
+
+.staff-leave-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.staff-leave-date svg {
+  font-size: 14px;
+  color: #94a3b8;
+}
+
+.leave-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.leave-status-badge.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.leave-status-badge.approved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.leave-status-badge.rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.staff-leave-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.staff-leave-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.staff-leave-type-label {
+  color: #8a94a6;
+  font-weight: 500;
+}
+
+.staff-leave-type-value {
+  color: #1f2a44;
+  font-weight: 600;
+}
+
+.staff-leave-reason {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.staff-leave-reason-label {
+  font-size: 12px;
+  color: #8a94a6;
+  font-weight: 500;
+}
+
+.staff-leave-reason-text {
+  font-size: 14px;
+  color: #475569;
+  margin: 0;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.staff-leave-conflict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fef3c7;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #92400e;
+  font-weight: 500;
+}
+
+.staff-leave-conflict svg {
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.staff-leave-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.staff-leave-actions .btn {
+  flex: 1;
+  min-width: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.staff-leave-actions .btn.small {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.staff-leave-details {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.staff-leave-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.staff-leave-detail-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a94a6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.staff-leave-detail-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.staff-feedback-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2000;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 960px) {
+  .staff-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .staff-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .staff-leaves-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 640px) {
+  .staff-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .staff-title {
+    font-size: 24px;
+  }
+}
+
+/* Room Capacity Indicators */
+.room-capacity-info {
+  margin-top: 12px;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e6e9f1;
+  font-size: 13px;
+}
+
+.capacity-indicator {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.capacity-indicator strong {
+  color: #1f2a44;
+  font-weight: 600;
+}
+
+.capacity-indicator.success {
+  color: #047857;
+}
+
+.capacity-indicator.warning {
+  color: #92400e;
+}
+
+.capacity-warning {
+  margin-top: 8px;
+  padding: 8px;
+  background: #fef3c7;
+  border-radius: 6px;
+  color: #92400e;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.slot-capacity {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+/* Create Exam Page Styles */
+.exam-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.exam-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+}
+
+.exam-step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #e6e9f1;
+  color: #8a94a6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.exam-step.active .exam-step-number {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255, 138, 0, 0.3);
+}
+
+.exam-step.completed .exam-step-number {
+  background: #10b981;
+  color: #fff;
+}
+
+.exam-step-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a94a6;
+  text-align: center;
+}
+
+.exam-step.active .exam-step-label {
+  color: #1f2a44;
+}
+
+.exam-step-connector {
+  flex: 1;
+  height: 2px;
+  background: #e6e9f1;
+  max-width: 80px;
+  transition: all 0.3s ease;
+}
+
+.exam-step-connector.active {
+  background: var(--primary);
+}
+
+.exam-subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.exam-subject-card {
+  background: #fff;
+  border: 2px solid #e6e9f1;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.exam-subject-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 16px rgba(255, 138, 0, 0.15);
+  transform: translateY(-2px);
+}
+
+.exam-subject-icon {
+  font-size: 32px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.exam-subject-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.exam-subject-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 4px 0;
+}
+
+.exam-subject-code {
+  font-size: 13px;
+  color: #8a94a6;
+  margin: 0;
+}
+
+.exam-subject-arrow {
+  font-size: 20px;
+  color: #cbd5e1;
+  flex-shrink: 0;
+}
+
+.exam-types-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.exam-type-card {
+  background: #fff;
+  border: 2px solid #e6e9f1;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.exam-type-card:hover {
+  border-color: var(--primary);
+  box-shadow: 0 4px 12px rgba(255, 138, 0, 0.1);
+}
+
+.exam-type-card.selected {
+  border-color: var(--primary);
+  background: #fff7ed;
+  box-shadow: 0 4px 12px rgba(255, 138, 0, 0.2);
+}
+
+.exam-type-icon {
+  font-size: 32px;
+  color: var(--primary);
+}
+
+.exam-type-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.exam-mappings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.exam-mapping-card {
+  background: #fff;
+  border: 1px solid #e6e9f1;
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.2s ease;
+}
+
+.exam-mapping-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.exam-mapping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.exam-mapping-room {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.exam-mapping-room svg {
+  font-size: 20px;
+  color: var(--primary);
+}
+
+.exam-mapping-capacity {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8a94a6;
+  margin-left: 4px;
+}
+
+.exam-mapping-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exam-mapping-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.exam-mapping-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.exam-mapping-inputs input,
+.exam-mapping-inputs select {
+  padding: 10px 12px;
+  border: 1px solid #e6e9f1;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.exam-mapping-inputs input:focus,
+.exam-mapping-inputs select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.exam-mapping-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.exam-mapping-student-count {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.exam-mapping-warning {
+  font-size: 12px;
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.exam-summary {
+  display: flex;
+  gap: 24px;
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e6e9f1;
+  margin-bottom: 16px;
+}
+
+.exam-summary-item {
+  font-size: 14px;
+  color: #475569;
+}
+
+.exam-summary-item strong {
+  color: #1f2a44;
+  margin-right: 8px;
+}
+
+@media (max-width: 768px) {
+  .exam-progress {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .exam-step-connector {
+    display: none;
+  }
+
+  .exam-subjects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .exam-types-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .exam-mapping-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .exam-summary {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+/* Exam List Styles */
+.exam-list-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.exam-list-card {
+  background: #fff;
+  border: 1px solid #e6e9f1;
+  border-radius: 14px;
+  padding: 20px;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.exam-list-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+}
+
+.exam-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.exam-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exam-list-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+.exam-list-icon {
+  font-size: 24px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.exam-list-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 4px 0;
+}
+
+.exam-list-meta {
+  font-size: 13px;
+  color: #8a94a6;
+  margin: 0;
+}
+
+.exam-list-body {
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.exam-list-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.exam-list-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.exam-list-stat svg {
+  font-size: 16px;
+  color: #94a3b8;
+}
+
+/* Exam Details Styles */
+.exam-details-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e6e9f1;
+}
+
+.exam-details-section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 16px 0;
+}
+
+.exam-details-mappings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.exam-details-mapping {
+  background: #f8fafc;
+  border: 1px solid #e6e9f1;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.exam-details-mapping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6e9f1;
+}
+
+.exam-details-mapping-room {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.exam-details-mapping-room svg {
+  font-size: 18px;
+  color: var(--primary);
+}
+
+.exam-details-capacity {
+  font-size: 13px;
+  font-weight: 400;
+  color: #8a94a6;
+  margin-left: 4px;
+}
+
+.exam-details-student-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.exam-details-students-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exam-details-students-header {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.exam-details-student-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #475569;
+  border: 1px solid #f1f5f9;
+}
+
+.exam-details-student-row:first-of-type {
+  border-top: 1px solid #e6e9f1;
+}
+
+.exam-details-student-row span:first-child {
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.exam-details-student-row span:nth-child(2) {
+  font-weight: 500;
+  color: #1f2a44;
+}
+
+.exam-details-student-row span:nth-child(3) {
+  color: #8a94a6;
+  font-size: 13px;
+}
+
+/* Exam Date/Time Form */
+.exam-datetime-form {
+  margin-top: 24px;
+}
+
+.exam-datetime-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.exam-datetime-inputs label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.exam-datetime-inputs input {
+  padding: 12px 16px;
+  border: 1px solid #e6e9f1;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #1f2a44;
+  background: #fff;
+  transition: all 0.2s ease;
+}
+
+.exam-datetime-inputs input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Admit Card Styles */
+.admit-card-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: #f8fafc;
+  border-radius: 12px;
+}
+
+.admit-card {
+  background: #fff;
+  border: 2px solid #1f2a44;
+  border-radius: 8px;
+  padding: 40px;
+  max-width: 800px;
+  margin: 0 auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.admit-card-header {
+  text-align: center;
+  border-bottom: 3px solid #1f2a44;
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+
+.admit-card-logo {
+  margin-bottom: 20px;
+}
+
+.admit-card-logo-placeholder {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+  border: 2px solid #1f2a44;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+}
+
+.admit-card-logo-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f2a44;
+  text-align: center;
+  padding: 8px;
+}
+
+.admit-card-title h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 8px 0;
+  letter-spacing: 1px;
+}
+
+.admit-card-subtitle {
+  font-size: 16px;
+  color: #64748b;
+  margin: 0;
+  font-weight: 500;
+}
+
+.admit-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.admit-card-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.admit-card-section-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e6e9f1;
+}
+
+.admit-card-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.admit-card-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admit-card-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.admit-card-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2a44;
+}
+
+.admit-card-exams-table {
+  overflow-x: auto;
+}
+
+.admit-card-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #e6e9f1;
+}
+
+.admit-card-table thead {
+  background: #1f2a44;
+  color: #fff;
+}
+
+.admit-card-table th {
+  padding: 12px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid #1f2a44;
+}
+
+.admit-card-table td {
+  padding: 12px;
+  border: 1px solid #e6e9f1;
+  font-size: 14px;
+  color: #475569;
+}
+
+.admit-card-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+.admit-card-table tbody tr:hover {
+  background: #f1f5f9;
+}
+
+.admit-card-instructions {
+  background: #f8fafc;
+  border: 1px solid #e6e9f1;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.admit-card-instructions-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1f2a44;
+  margin: 0 0 12px 0;
+}
+
+.admit-card-instructions-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admit-card-instructions-list li {
+  font-size: 14px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.admit-card-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 2px solid #e6e9f1;
+}
+
+.admit-card-signature {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.admit-card-signature-box {
+  width: 100%;
+  height: 80px;
+  border-bottom: 2px solid #1f2a44;
+  margin-bottom: 8px;
+}
+
+.admit-card-signature-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Print styles for admit card */
+@media print {
+  .admit-card-actions {
+    display: none;
+  }
+
+  .admit-card {
+    border: 2px solid #1f2a44;
+    page-break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .admit-card-header {
+    page-break-after: avoid;
+  }
+
+  .admit-card-section {
+    page-break-inside: avoid;
+  }
+
+  .admit-card-table {
+    page-break-inside: avoid;
+  }
+
+  body {
+    background: #fff;
+  }
+}
+
+/* Exam Attendance Styles */
+.exam-attendance-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid #e6e9f1;
+}
+
+.exam-attendance-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.exam-attendance-actions .btn.small {
+  padding: 6px 12px;
+  font-size: 13px;
+  min-width: 70px;
 }

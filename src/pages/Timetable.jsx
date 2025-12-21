@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useData } from '../context/DataContext.jsx';
+import { useData } from '../hooks/useData.js';
 
 const ADMIN_ROLES = ['SuperAdmin', 'TimetableAdmin'];
 
@@ -87,6 +87,30 @@ const Timetable = () => {
     });
     return map;
   }, [filteredSessions]);
+
+  // Calculate available capacity for a room at a specific day/time slot
+  const getAvailableCapacity = useCallback((roomId, day, timeSlotId, excludeSessionId = null) => {
+    const room = rooms.find((r) => r.id === roomId);
+    if (!room) return 0;
+
+    // Find all sessions in this room at the same day/time slot (excluding cancelled and the current session being edited)
+    const conflictingSessions = classSessions.filter(
+      (session) =>
+        session.roomId === roomId &&
+        session.day === day &&
+        session.timeSlotId === timeSlotId &&
+        session.status !== 'cancelled' &&
+        session.id !== excludeSessionId
+    );
+
+    // Calculate total capacity used by batch sizes
+    const usedCapacity = conflictingSessions.reduce((total, session) => {
+      const batch = batches.find((b) => b.id === session.batchId);
+      return total + (batch?.size || 0);
+    }, 0);
+
+    return Math.max(0, room.capacity - usedCapacity);
+  }, [rooms, classSessions, batches]);
 
   const openForm = (sessionOrSlot) => {
     if (!isAdmin) return;
@@ -180,7 +204,22 @@ const Timetable = () => {
                     <p className="slot-meta">
                       {details.faculty?.name} • {details.room?.name}
                     </p>
-                    <p className="slot-meta">{details.batch?.name}</p>
+                    <p className="slot-meta">
+                      {details.batch?.name}
+                      {details.room && (() => {
+                        const availableCapacity = getAvailableCapacity(
+                          details.room.id,
+                          details.day,
+                          details.timeSlotId,
+                          details.id
+                        );
+                        return (
+                          <span className="slot-capacity">
+                            • {availableCapacity}/{details.room.capacity} available
+                          </span>
+                        );
+                      })()}
+                    </p>
                     <div className="slot-actions">
                       {details.status === 'cancelled' && <span className="status-tag">Cancelled</span>}
                       {isAdmin && (
@@ -225,6 +264,19 @@ const Timetable = () => {
                 <p className="slot-meta">{details.faculty?.name}</p>
                 <p className="slot-meta">
                   {details.room?.name} • {details.batch?.name}
+                  {details.room && (() => {
+                    const availableCapacity = getAvailableCapacity(
+                      details.room.id,
+                      details.day,
+                      details.timeSlotId,
+                      details.id
+                    );
+                    return (
+                      <span className="slot-capacity">
+                        • {availableCapacity}/{details.room.capacity} available
+                      </span>
+                    );
+                  })()}
                 </p>
                 {details.status === 'cancelled' && <span className="status-tag">Cancelled</span>}
               </div>
@@ -410,12 +462,70 @@ const Timetable = () => {
                   <option value="" disabled>
                     Select room
                   </option>
-                  {rooms.map((room) => (
-                    <option key={room.id} value={room.id}>
-                      {room.name} ({room.capacity})
-                    </option>
-                  ))}
+                  {rooms.map((room) => {
+                    // Only calculate available capacity if day and timeSlotId are selected
+                    const canCalculateCapacity = formState.day && formState.timeSlotId;
+                    const availableCapacity = canCalculateCapacity
+                      ? getAvailableCapacity(
+                          room.id,
+                          formState.day,
+                          formState.timeSlotId,
+                          formState.id
+                        )
+                      : room.capacity;
+                    const selectedBatch = batches.find((b) => b.id === formState.batchId);
+                    const batchSize = selectedBatch?.size || 0;
+                    const willBeAvailable = availableCapacity - batchSize;
+                    const isOverCapacity = willBeAvailable < 0;
+                    
+                    return (
+                      <option key={room.id} value={room.id}>
+                        {room.name} - Capacity: {room.capacity}
+                        {canCalculateCapacity && (
+                          <>
+                            {`, Available: ${availableCapacity}`}
+                            {formState.batchId && ` → ${willBeAvailable >= 0 ? willBeAvailable : 0} after booking`}
+                            {isOverCapacity && ' ⚠️'}
+                          </>
+                        )}
+                      </option>
+                    );
+                  })}
                 </select>
+                {formState.roomId && formState.day && formState.timeSlotId && formState.batchId && (
+                  <div className="room-capacity-info">
+                    {(() => {
+                      const room = rooms.find((r) => r.id === formState.roomId);
+                      const selectedBatch = batches.find((b) => b.id === formState.batchId);
+                      const availableCapacity = getAvailableCapacity(
+                        formState.roomId,
+                        formState.day,
+                        formState.timeSlotId,
+                        formState.id
+                      );
+                      const batchSize = selectedBatch?.size || 0;
+                      const willBeAvailable = availableCapacity - batchSize;
+                      const isOverCapacity = willBeAvailable < 0;
+                      
+                      return (
+                        <div className={`capacity-indicator ${isOverCapacity ? 'warning' : 'success'}`}>
+                          <strong>Room Capacity:</strong> {room?.capacity || 0} seats
+                          <br />
+                          <strong>Currently Available:</strong> {availableCapacity} seats
+                          <br />
+                          <strong>Batch Size:</strong> {batchSize} students
+                          <br />
+                          <strong>After Booking:</strong> {willBeAvailable >= 0 ? willBeAvailable : 0} seats available
+                          {isOverCapacity && (
+                            <div className="capacity-warning">
+                              ⚠️ Room will be over capacity by {Math.abs(willBeAvailable)} seats
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
               </label>
               <label>
                 Batch

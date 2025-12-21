@@ -15,6 +15,10 @@ const Layout = () => {
     '/timetable': 'Timetable',
     '/manage': 'Manage',
     '/attendance': 'Attendance',
+    '/staff-attendance': 'Staff Attendance',
+    '/student-attendance': 'Student Attendance',
+    '/student-exams': 'Student Exams',
+    '/create-exam': 'Create Exam',
     '/reports': 'Reports',
   };
 

@@ -155,5 +155,5 @@ export const ROLE_MENU = {
   Student: ['Dashboard', 'Timetable'],
 };
 
-export const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+// daysOfWeek is now exported from ../constants.js
 

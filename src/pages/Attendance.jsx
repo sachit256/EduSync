@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useData } from '../context/DataContext.jsx';
+import { useData } from '../hooks/useData.js';
 
 const MARK_ROLES = ['SuperAdmin', 'AttendanceManager', 'Faculty'];
 
